@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MYYY BLOCK PERSONAL BEBE</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root{--accent:#2b8cff;--gray:#6c757d}
+*{box-sizing:border-box;font-family:Inter, system-ui}
+body{margin:0;background:linear-gradient(180deg,#f7fbff 0%,#ffffff 100%)}
+.container{max-width:1100px;margin:28px auto;padding:18px}
+.grid{display:grid;grid-template-columns:280px 1fr;gap:18px}
+.sidebar{background:#fff;border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.content{display:grid;gap:18px}
+.card{background:#fff;padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.menu a{display:block;padding:8px;border-radius:8px;text-decoration:none;color:#111;cursor:pointer}
+.menu a:hover{background:#f0f6ff}
+.btn{padding:6px 10px;background:var(--accent);color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:6px}
+.btn-danger{background:#e53935}
+textarea,input{width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-bottom:8px}
+
+.social-buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.social{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;text-decoration:none;color:white;font-weight:600}
+.fb{background:#1877F2}
+.tw{background:#000}
+.ig{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af,#515bd4)}
+.yt{background:#FF0000}
+
+canvas{background:#000;border-radius:8px}
+ul{padding-left:18px}
+.score{font-weight:bold;margin-top:8px}
+</style>
+</head>
+
+<body>
+<div class="container">
+<div class="grid">
+
+<aside class="sidebar">
+<h3>MI BLOCK BB</h3>
+<nav class="menu">
+<a onclick="showSection('social')">🔗 Redes</a>
+<a onclick="showSection('tetris')">🎮 Tetris</a>
+<a onclick="showSection('pensamientos')">✍ Pensamientos</a>
+<a onclick="showSection('notas')">📝 Notas</a>
+</nav>
+</aside>
+
+<main class="content">
+
+<section id="social" class="card">
+<h3>Redes Sociales</h3>
+<div class="social-buttons">
+<a class="social fb" href="#"><i class="fab fa-facebook-f"></i>Facebook</a>
+<a class="social tw" href="#"><i class="fab fa-x-twitter"></i>X</a>
+<a class="social ig" href="#"><i class="fab fa-instagram"></i>Instagram</a>
+<a class="social yt" href="#"><i class="fab fa-youtube"></i>YouTube</a>
+</div>
+</section>
+
+<section id="tetris" class="card" style="display:none">
+<h3>Tetris Completo</h3>
+<canvas id="tetrisCanvas" width="240" height="400"></canvas>
+<div class="score">Puntaje: <span id="score">0</span></div>
+<button class="btn" onclick="startGame()">Iniciar / Reiniciar</button>
+</section>
+
+<section id="pensamientos" class="card" style="display:none">
+<h3>Pensamientos</h3>
+<textarea id="thoughtInput" placeholder="Escribe algo..."></textarea>
+<button class="btn" onclick="saveThought()">Guardar</button>
+<ul id="thoughtList"></ul>
+</section>
+
+<section id="notas" class="card" style="display:none">
+<h3>Notas</h3>
+<input type="text" id="noteInput" placeholder="Escribe una nota...">
+<button class="btn" onclick="addNote()">Agregar Nota</button>
+<ul id="noteList"></ul>
+</section>
+
+</main>
+</div>
+</div>
+
+<script>
+function showSection(id){
+document.querySelectorAll('.card').forEach(s=>s.style.display='none');
+document.getElementById(id).style.display='block';
+}
+
+/* ===== PENSAMIENTOS ===== */
+function saveThought(){
+const text=document.getElementById("thoughtInput").value;
+if(!text) return;
+let arr=JSON.parse(localStorage.getItem("thoughts")||"[]");
+arr.push({text, date:new Date().toLocaleString()});
+localStorage.setItem("thoughts",JSON.stringify(arr));
+document.getElementById("thoughtInput").value="";
+renderThoughts();
+}
+
+function renderThoughts(){
+let arr=JSON.parse(localStorage.getItem("thoughts")||"[]");
+const ul=document.getElementById("thoughtList");
+ul.innerHTML="";
+arr.forEach((t,i)=>{
+let li=document.createElement("li");
+li.innerHTML=`${t.text} <br><small>${t.date}</small>`;
+let del=document.createElement("button");
+del.textContent="Eliminar";
+del.className="btn btn-danger";
+del.onclick=()=>{arr.splice(i,1);localStorage.setItem("thoughts",JSON.stringify(arr));renderThoughts();}
+li.appendChild(del);
+ul.appendChild(li);
+});
+}
+renderThoughts();
+
+/* ===== NOTAS ===== */
+function addNote(){
+const text=document.getElementById("noteInput").value;
+if(!text) return;
+let arr=JSON.parse(localStorage.getItem("notes")||"[]");
+arr.push({text, date:new Date().toLocaleString()});
+localStorage.setItem("notes",JSON.stringify(arr));
+document.getElementById("noteInput").value="";
+renderNotes();
+}
+
+function renderNotes(){
+let arr=JSON.parse(localStorage.getItem("notes")||"[]");
+const ul=document.getElementById("noteList");
+ul.innerHTML="";
+arr.forEach((n,i)=>{
+let li=document.createElement("li");
+li.innerHTML=`${n.text} <br><small>${n.date}</small>`;
+let del=document.createElement("button");
+del.textContent="Eliminar";
+del.className="btn btn-danger";
+del.onclick=()=>{arr.splice(i,1);localStorage.setItem("notes",JSON.stringify(arr));renderNotes();}
+li.appendChild(del);
+ul.appendChild(li);
+});
+}
+renderNotes();
+
+/* ===== TETRIS COMPLETO ===== */
+const canvas=document.getElementById("tetrisCanvas");
+const context=canvas.getContext("2d");
+context.scale(20,20);
+
+const colors=[null,'#FF0D72','#0DC2FF','#0DFF72','#F538FF','#FF8E0D','#FFE138','#3877FF'];
+
+function createMatrix(w,h){
+const matrix=[];
+while(h--) matrix.push(new Array(w).fill(0));
+return matrix;
+}
+
+function createPiece(type){
+if(type==='T') return [[0,1,0],[1,1,1],[0,0,0]];
+if(type==='O') return [[2,2],[2,2]];
+if(type==='L') return [[0,0,3],[3,3,3],[0,0,0]];
+if(type==='J') return [[4,0,0],[4,4,4],[0,0,0]];
+if(type==='I') return [[0,5,0,0],[0,5,0,0],[0,5,0,0],[0,5,0,0]];
+if(type==='S') return [[0,6,6],[6,6,0],[0,0,0]];
+if(type==='Z') return [[7,7,0],[0,7,7],[0,0,0]];
+}
+
+function drawMatrix(matrix,offset){
+matrix.forEach((row,y)=>{
+row.forEach((value,x)=>{
+if(value!==0){
+context.fillStyle=colors[value];
+context.fillRect(x+offset.x,y+offset.y,1,1);
+}
+});
+});
+}
+
+function draw(){
+context.fillStyle="#000";
+context.fillRect(0,0,canvas.width,canvas.height);
+drawMatrix(arena,{x:0,y:0});
+drawMatrix(player.matrix,player.pos);
+}
+
+function merge(arena,player){
+player.matrix.forEach((row,y)=>{
+row.forEach((value,x)=>{
+if(value!==0){
+arena[y+player.pos.y][x+player.pos.x]=value;
+}
+});
+});
+}
+
+function collide(arena,player){
+const m=player.matrix;
+const o=player.pos;
+for(let y=0;y<m.length;y++){
+for(let x=0;x<m[y].length;x++){
+if(m[y][x]!==0 &&
+(arena[y+o.y] &&
+arena[y+o.y][x+o.x])!==0){
+return true;
+}
+}
+}
+return false;
+}
+
+function rotate(matrix){
+for(let y=0;y<matrix.length;y++){
+for(let x=0;x<y;x++){
+[matrix[x][y],matrix[y][x]]=[matrix[y][x],matrix[x][y]];
+}
+}
+matrix.forEach(row=>row.reverse());
+}
+
+function arenaSweep(){
+let rowCount=1;
+outer: for(let y=arena.length-1;y>=0;y--){
+for(let x=0;x<arena[y].length;x++){
+if(arena[y][x]===0) continue outer;
+}
+const row=arena.splice(y,1)[0].fill(0);
+arena.unshift(row);
+y++;
+score+=rowCount*10;
+rowCount*=2;
+}
+document.getElementById("score").textContent=score;
+}
+
+function playerDrop(){
+player.pos.y++;
+if(collide(arena,player)){
+player.pos.y--;
+merge(arena,player);
+playerReset();
+arenaSweep();
+}
+dropCounter=0;
+}
+
+function playerMove(dir){
+player.pos.x+=dir;
+if(collide(arena,player)){
+player.pos.x-=dir;
+}
+}
+
+function playerReset(){
+const pieces='TJLOSZI';
+player.matrix=createPiece(pieces[Math.floor(Math.random()*pieces.length)]);
+player.pos.y=0;
+player.pos.x=(arena[0].length/2|0)-(player.matrix[0].length/2|0);
+if(collide(arena,player)){
+arena.forEach(row=>row.fill(0));
+score=0;
+}
+}
+
+let dropCounter=0;
+let dropInterval=1000;
+let lastTime=0;
+let score=0;
+
+function update(time=0){
+const delta=time-lastTime;
+lastTime=time;
+dropCounter+=delta;
+if(dropCounter>dropInterval){
+playerDrop();
+}
+draw();
+requestAnimationFrame(update);
+}
+
+document.addEventListener("keydown",e=>{
+if(e.key==="ArrowLeft") playerMove(-1);
+else if(e.key==="ArrowRight") playerMove(1);
+else if(e.key==="ArrowDown") playerDrop();
+else if(e.key==="ArrowUp") rotate(player.matrix);
+});
+
+const arena=createMatrix(12,20);
+const player={pos:{x:0,y:0},matrix:null};
+
+function startGame(){
+arena.forEach(row=>row.fill(0));
+score=0;
+document.getElementById("score").textContent=score;
+playerReset();
+update();
+}
+</script>
+
+</body>
+</html>
